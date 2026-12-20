@@ -209,3 +209,38 @@ tabDown()
 layer.wake.callback()
 assert(not send(45,true) and not tabUp())
 print("Tab numpad tests passed")
+
+-- Ctrl+C must pass through exactly once, even if posted keys arrive asynchronously.
+source="com.apple.inputmethod.Korean.2SetKorean"
+local title, switches, pending = "Cursor", 0, 0
+hs.window = {focusedWindow=function()
+    return {application=function() return {title=function() return title end} end}
+end}
+hs.keycodes.currentSourceID = function(id)
+    if id then switches=switches+1 source=id end
+    return source
+end
+hs.eventtap.keyStroke = function() pending=pending+1 end
+local ctrlTap
+hs.eventtap.new = function(_, cb) ctrlTap=watcher(cb) return ctrlTap end
+require("modules.switch_inputsource_to_ABC_when_enter_vim_normal_mode")
+local function controlC(flags, code, repeatValue)
+    local e = event.newKeyEvent(flags or {ctrl=true},code or 8,true)
+    e:setProperty(3, repeatValue or 0)
+    local consumed, injected = ctrlTap.callback(e)
+    assert(not consumed and not injected)
+    assert(pending==0, "Ctrl+C was reposted and can trigger itself again")
+end
+controlC()
+assert(switches==1 and source=="com.apple.keylayout.ABC")
+controlC()
+source="com.apple.inputmethod.Korean.2SetKorean"
+controlC({ctrl=true,shift=true})
+controlC({ctrl=true,cmd=true,alt=true,shift=true})
+controlC({},8)
+controlC(nil,9)
+controlC(nil,8,1)
+title="Finder"
+controlC()
+assert(switches==1 and ctrlTap.enabled)
+print("Ctrl+C pass-through tests passed")
