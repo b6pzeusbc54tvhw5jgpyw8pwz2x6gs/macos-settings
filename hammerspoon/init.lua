@@ -1,3 +1,6 @@
+-- Allow external AppleScript commands, including configuration reloads from Raycast.
+hs.allowAppleScript(true)
+
 -- Karabiner-Elements handles keyboard remapping, including WoW function keys.
 require('modules.windowfilter_guard') -- 반드시 window.filter 사용 모듈보다 먼저
 -- require('modules.inputsource_aurora')
