@@ -25,11 +25,13 @@ layer = output("tab")["set_variable"]
 assert layer["value"] == 1 and layer["key_up_value"] == 0
 assert keys["tab"]["from"] == {"key_code": "tab"}
 assert keys["tab"]["to_if_alone"] == [{"key_code": "tab"}]
-# 0 = idle, 1 = Tab pending, 2 = first chord handled until Tab key-up.
+# 0 = idle, 1 = Tab pending, 2 = numeric chord active until Tab key-up.
 used = {"set_variable": {"name": layer["name"], "value": 2}}
 assert fallback["from"] == {"any": "key_code", "modifiers": {"optional": ["any"]}}
 assert fallback["conditions"] == [{"type": "variable_if", "name": layer["name"], "value": 1}]
-assert fallback["to"] == [used, {"key_code": "tab"}, {"from_event": True}]
+reset = {"set_variable": {"name": layer["name"], "value": 0}}
+assert items[-1] == fallback
+assert fallback["to"] == [reset, {"key_code": "tab"}, {"from_event": True}]
 for digit, key in enumerate(["n", "m", "comma", "period", "j", "k", "l", "u", "i", "o"]):
     assert items.index(keys[key]) < items.index(fallback)
     assert keys[key]["conditions"] == [{"type": "variable_unless", "name": layer["name"], "value": 0}]
@@ -44,7 +46,48 @@ for n in range(1, 13):
     assert keys[key]["conditions"] == [{
         "type": "frontmost_application_if", "bundle_identifiers": [r"^com\.blizzard\.worldofwarcraft$"]
     }]
-    assert output(key) == {"key_code": key, "modifiers": ["fn"]}
+    assert keys[key]["to"] == [
+        {"key_code": "tab", "conditions": fallback["conditions"]},
+        {**reset, "conditions": fallback["conditions"]},
+        {"key_code": key, "modifiers": ["fn"]},
+    ]
+
+
+def while_tab_held(*presses, wow=False):
+    """Evaluate ordered key-down actions for unmodified keys during one Tab hold."""
+    state = layer["value"]
+    sent = []
+
+    def matches(c):
+        if c["type"] == "frontmost_application_if":
+            return wow
+        return (state == c["value"]) == (c["type"] == "variable_if")
+
+    for key in presses:
+        for m in items:
+            src = m["from"]
+            if src.get("modifiers", {}).get("mandatory") or src.get("key_code", key) != key:
+                continue
+            if not all(map(matches, m.get("conditions", []))):
+                continue
+            for action in m["to"]:
+                if not all(map(matches, action.get("conditions", []))):
+                    continue
+                if "set_variable" in action:
+                    state = action["set_variable"]["value"]
+                else:
+                    sent.append("+".join(action.get("modifiers", []) + [action.get("key_code", key)]))
+            break
+        else:
+            sent.append(key)
+    return sent
+
+
+assert while_tab_held("a", "n") == ["tab", "a", "n"]
+assert while_tab_held("n", "m", "a") == ["0", "1", "a"]
+assert while_tab_held("f1", "n", wow=True) == ["tab", "fn+f1", "n"]
+assert while_tab_held("n", "f1", wow=True) == ["0", "fn+f1"]
+assert while_tab_held("f1") == ["tab", "f1"]
 
 active = "\n".join(line.split("--")[0] for line in (root / "hammerspoon/init.lua").read_text().splitlines())
 for name in ("caps_hyper", "tab_numpad", "fn_vim_arrows", "worldofwarcraft"):
