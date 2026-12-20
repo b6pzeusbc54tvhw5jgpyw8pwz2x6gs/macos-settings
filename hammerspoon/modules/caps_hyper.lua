@@ -6,11 +6,45 @@ local mask = event.rawFlagMasks
 local hyper = mask.command | mask.control | mask.alternate | mask.shift
 local f18 = hs.keycodes.map.f18
 local repeatKey = event.properties.keyboardEventAutorepeat
-local english = "com.apple.keylayout.ABC"
-local korean = "com.apple.inputmethod.Korean.2SetKorean"
 local space = hs.keycodes.map.space
 local H = { held = false }
 capsHyper = H
+
+-- macOS shortcut 61 selects the next source in Input menu order.
+local function usesDefaultShortcut()
+    local prefs = hs.plist.read(os.getenv("HOME") .. "/Library/Preferences/com.apple.symbolichotkeys.plist")
+    local shortcut = prefs and prefs.AppleSymbolicHotKeys and prefs.AppleSymbolicHotKeys["61"]
+    local params = shortcut and shortcut.value and shortcut.value.parameters
+    return shortcut and (shortcut.enabled == true or shortcut.enabled == 1)
+        and params and params[2] == space and params[3] == (mask.control | mask.alternate)
+end
+local nativeSwitch = usesDefaultShortcut()
+
+local function nextSource()
+    if nativeSwitch then
+        local mods = {"ctrl", "alt"}
+        return true, {event.newKeyEvent(mods, space, true), event.newKeyEvent(mods, space, false)}
+    end
+
+    -- Don't send a shortcut that may belong to another app.
+    local sources, seen = {}, {}
+    local current = hs.keycodes.currentSourceID()
+    local index = 0
+    for _, group in ipairs({hs.keycodes.layouts(true), hs.keycodes.methods(true)}) do
+        for _, id in ipairs(group) do
+            if not seen[id] then
+                seen[id] = true
+                table.insert(sources, id)
+                if id == current then index = #sources end
+            end
+        end
+    end
+    for offset = 1, #sources do
+        local id = sources[(index + offset - 1) % #sources + 1]
+        if id ~= current and hs.keycodes.currentSourceID(id) then break end
+    end
+    return true
+end
 
 local function setHeld(value)
     H.held = value
@@ -49,9 +83,7 @@ function H.handle(e)
             local flags = e:getFlags()
             if not H.held and flags.shift and not (flags.cmd or flags.alt or flags.ctrl or flags.fn) then
                 H.spaceConsumed = true
-                local target = hs.keycodes.currentSourceID() == korean and english or korean
-                hs.keycodes.currentSourceID(target)
-                return true
+                return nextSource()
             end
         end
     end

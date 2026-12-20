@@ -2,7 +2,7 @@
 
 ## 설치 및 업데이트
 
-1. 처음 설치할 때는 `brew install --cask hammerspoon`을 실행하고 macOS 입력 소스에 **ABC**와 **한국어 두벌식**을 추가한다.
+1. 처음 설치할 때는 `brew install --cask hammerspoon`을 실행하고 macOS에 사용할 입력 소스를 추가한다.
 2. Caps Lock과 Shift + Space에 겹치는 단축키가 없는지 확인한다. Hammerspoon을 종료하고 저장소 루트에서 실행한다.
 
    ```sh
@@ -18,9 +18,11 @@
 
 이 설정으로 추가한 Caps Lock → F18 매핑만 제거하려면 Hammerspoon Console에서 `require("modules.caps_mapping").remove()`를 실행한다. 다시 로드하면 매핑이 복원되므로 종료 후 이전 설정으로 돌아가거나 `modules.caps_hyper`를 비활성화한다. 이 모듈을 끄면 Shift + Space 전환도 꺼진다.
 
-## Shift + Space로 한영 전환
+## Shift + Space로 다음 입력 소스 선택
 
-**Shift + Space**를 누르면 ABC와 한국어 두벌식 사이를 전환한다. 길게 눌러도 한 번만 바뀐다.
+**Shift + Space**를 누르면 macOS 입력 메뉴의 다음 입력 소스로 전환한다. 길게 눌러도 한 번만 바뀐다.
+
+기본 단축키 **Control + Option + Space**가 꺼져 있거나 변경된 경우에는 키보드 레이아웃과 입력기 순으로 순환한다. 단축키 설정을 바꾼 뒤에는 **Reload Config**를 실행한다.
 
 ## Caps Lock을 Hyper 키로 사용
 

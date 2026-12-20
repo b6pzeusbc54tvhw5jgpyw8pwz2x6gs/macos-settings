@@ -82,6 +82,10 @@ hs.eventtap = {
 hs.timer = {absoluteTime=function() return now end, doEvery=hs.eventtap.new}
 hs.caffeinate = {watcher={new=watcher}}
 hs.keycodes = {map={f18=18, space=49}, currentSourceID=function(id) source=id or source return source end}
+hs.plist = {read=function() return nil end}
+hs.keycodes.layouts=function() return {"custom.en"} end
+hs.keycodes.methods=function() return {"custom.ko","custom.jp","custom.ko"} end
+source="custom.en"
 local H = require("modules.caps_hyper")
 local function key(code, kind, flags, repeated)
     local bits = 16
@@ -93,9 +97,10 @@ local function key(code, kind, flags, repeated)
     return consumed and -1 or bits
 end
 local shift = {shift=true}
-assert(key(49,1,shift)==-1 and source=="com.apple.inputmethod.Korean.2SetKorean")
+assert(key(49,1,shift)==-1 and source=="custom.ko")
 assert(key(49,1,shift,1)==-1 and key(49,2)==-1)
-assert(key(49,1,shift)==-1 and source=="com.apple.keylayout.ABC")
+assert(key(49,1,shift)==-1 and source=="custom.jp")
+assert(key(49,2)==-1 and key(49,1,shift)==-1 and source=="custom.en")
 assert(key(49,2)==-1 and key(49,1,{shift=true,cmd=true})==16)
 assert(key(18)==-1 and key(49,1,shift)==31 and key(0,2)==31)
 assert(key(18,2)==-1 and key(0)==16)
@@ -119,8 +124,25 @@ key(18)
 hs.shutdownCallback()
 assert(not H.held and not H.tap.enabled and not H.wake.enabled)
 raw="()"
+hs.plist.read=function()
+    return {AppleSymbolicHotKeys={["61"]={enabled=true,value={parameters={32,49,6}}}}}
+end
+hs.eventtap.event.newKeyEvent=function(mods,code,down)
+    assert(mods[1]=="ctrl" and mods[2]=="alt" and code==49)
+    return {down=down}
+end
 package.loaded["modules.caps_hyper"]=nil
 assert(require("modules.caps_hyper").mapped and raw=="(" .. caps .. ")")
+local function nativeSpace(kind, repeated)
+    return capsHyper.handle({
+        getType=function() return kind end, getKeyCode=function() return 49 end,
+        getProperty=function() return repeated end, getFlags=function() return shift end,
+    })
+end
+local consumedSpace, shortcut = nativeSpace(1,0)
+assert(consumedSpace and #shortcut==2 and shortcut[1].down and not shortcut[2].down)
+assert(select(2,nativeSpace(1,1))==nil)
+assert(nativeSpace(2,0) and source=="custom.en")
 print("mapping and event tests passed")
 
 -- WoW: use the events measured on the Magic Keyboard.
