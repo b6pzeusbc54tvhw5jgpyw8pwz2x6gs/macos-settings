@@ -19,7 +19,7 @@ local function switchKarabinerProfile(profileUUID)
     if currentProfile == profileUUID then
         return
     end
-    
+
     local cmd = string.format('%s --select-profile "%s"', KARABINER_CLI, profileUUID)
     hs.execute(cmd)
     print("Karabiner profile switched to " .. profileUUID)
