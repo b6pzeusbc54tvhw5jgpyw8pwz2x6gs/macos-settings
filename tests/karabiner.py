@@ -9,7 +9,7 @@ items = [m for r in profile["complex_modifications"]["rules"] for m in r["manipu
 fn = {m["from"]["key_code"]: m for m in items if m["from"].get("modifiers", {}).get("mandatory") == ["fn"]}
 fallback, = [m for m in items if "any" in m["from"]]
 keys = {m["from"]["key_code"]: m for m in items if m not in fn.values() and m != fallback}
-assert len(keys) + len(fn) + 1 == len(items) == 30
+assert len(keys) + len(fn) + 1 == len(items) == 29
 
 
 def output(key):
@@ -39,8 +39,7 @@ for digit, key in enumerate(["n", "m", "comma", "period", "j", "k", "l", "u", "i
 for key, direction in zip("hjkl", ["left", "down", "up", "right"]):
     assert fn[key]["to"] == [{"key_code": direction + "_arrow"}]
     assert fn[key]["from"]["modifiers"]["optional"] == ["any"]
-assert keys["spacebar"]["from"]["modifiers"] == {"mandatory": ["shift"]}
-assert output("spacebar") == {"key_code": "spacebar", "modifiers": ["left_control", "left_option"], "repeat": False}
+assert "spacebar" not in keys
 for n in range(1, 13):
     key = f"f{n}"
     assert keys[key]["conditions"] == [{

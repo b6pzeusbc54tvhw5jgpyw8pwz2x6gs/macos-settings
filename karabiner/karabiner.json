@@ -74,25 +74,6 @@
                         ]
                     },
                     {
-                        "description": "Shift + Space → next input source",
-                        "manipulators": [
-                            {
-                                "type": "basic",
-                                "from": {
-                                    "key_code": "spacebar",
-                                    "modifiers": { "mandatory": ["shift"] }
-                                },
-                                "to": [
-                                    {
-                                        "key_code": "spacebar",
-                                        "modifiers": ["left_control", "left_option"],
-                                        "repeat": false
-                                    }
-                                ]
-                            }
-                        ]
-                    },
-                    {
                         "description": "World of Warcraft → F1–F12",
                         "manipulators": [
                             {

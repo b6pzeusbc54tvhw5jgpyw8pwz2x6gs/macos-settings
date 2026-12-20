@@ -3,6 +3,12 @@
 set -euo pipefail
 umask 077
 cd "$(dirname "$0")"
+if [[ $# == 2 && $1 == --restore-input-source ]]; then
+    exec python3 scripts/input-shortcut.py restore "$2/input-source.plist"
+elif [[ $# != 0 ]]; then
+    echo "Usage: ./install.sh [--restore-input-source BACKUP_DIRECTORY]" >&2
+    exit 1
+fi
 target="${HOME:?}/.hammerspoon"
 kdir="${XDG_CONFIG_HOME:-$HOME/.config}/karabiner"
 profile="$kdir/karabiner.json"
@@ -18,9 +24,13 @@ fi
 
 stage=$(mktemp -d "$HOME/.hammerspoon.stage.XXXXXXXX")
 pending=""
+shortcut=""
 cleanup() {
     if [[ -n "$pending" ]]; then rm -f "$pending"; fi
     rm -rf "$stage"
+    if [[ -n "$shortcut" && -f "$shortcut" ]]; then
+        python3 scripts/input-shortcut.py restore "$shortcut"
+    fi
 }
 trap cleanup EXIT
 mkdir "$stage/config"
@@ -46,18 +56,17 @@ if [[ -x "$cli" ]]; then
     "$cli" --lint-complex-modifications "$stage/check.json"
 fi
 
-backup=""
-if [[ -d "$target" || -f "$profile" ]]; then
-    timestamp=$(date '+%Y-%m-%d_%H-%M-%S')
-    backup=$(mktemp -d "$HOME/.macos-settings.backup.$timestamp.XXXXXXXX")
-    if [[ -f "$profile" ]]; then
-        cp -p "$profile" "$backup/karabiner.json"
-        echo "Backup: $backup/karabiner.json"
-    fi
-    if [[ -d "$target" ]]; then
-        mv "$target" "$backup/config"
-        echo "Backup: $backup/config"
-    fi
+timestamp=$(date '+%Y-%m-%d_%H-%M-%S')
+backup=$(mktemp -d "$HOME/.macos-settings.backup.$timestamp.XXXXXXXX")
+if [[ -f "$profile" ]]; then
+    cp -p "$profile" "$backup/karabiner.json"
+    echo "Backup: $backup/karabiner.json"
+fi
+shortcut="$backup/input-source.plist"
+python3 scripts/input-shortcut.py install "$shortcut"
+if [[ -d "$target" ]]; then
+    mv "$target" "$backup/config"
+    echo "Backup: $backup/config"
 fi
 
 if ! mv "$stage/config" "$target"; then
@@ -70,5 +79,9 @@ if ! mv -f "$pending" "$profile"; then
     exit 1
 fi
 pending=""
+if [[ -f "$shortcut" ]]; then
+    echo "Shift + Space: log out and back in to apply the input shortcut."
+fi
+shortcut=""
 echo "Installed: $target"
 echo "Installed: $profile"

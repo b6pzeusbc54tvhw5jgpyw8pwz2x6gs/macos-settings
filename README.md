@@ -5,11 +5,9 @@
 [Karabiner-Elements](karabiner/karabiner.json)가 키 매핑을, [Hammerspoon](hammerspoon/init.lua)이 앱별 영어 전환과 선택 기능을 담당한다.
 
 1. 처음 설치할 때는 `brew install --cask karabiner-elements hammerspoon`을 실행한다. Karabiner-Elements에서 안내하는 드라이버와 권한을 허용한다.
-2. 시스템 설정 → 키보드 → 키보드 단축키에서 다음 두 항목을 확인한다.
-   - 보조 키 → 사용하는 키보드마다 **Caps Lock 키**를 **Caps Lock**으로 설정한다. **동작 없음(No Action)**이면 Hyper가 작동하지 않을 수 있다.
-   - 입력 소스 → **입력 메뉴에서 다음 소스 선택**을 **Control + Option + Space**로 켠다.
+2. 시스템 설정 → 키보드 → 키보드 단축키 → 보조 키에서 사용하는 키보드마다 **Caps Lock 키**를 **Caps Lock**으로 설정한다. **동작 없음(No Action)**이면 Hyper가 작동하지 않을 수 있다.
 3. 기존 Hammerspoon 버전에서 처음 전환할 때만 Console에서 `require("modules.caps_mapping").remove()`를 실행해 이 저장소가 추가한 Caps Lock → F18 매핑을 해제한다. 이미 새 설정을 설치했다면 Mac을 재시작해도 된다.
-4. 사용자 지정 경로를 쓴다면 설치 전에 아래 **설정 경로**를 확인한다. Hammerspoon을 종료한 뒤 저장소 루트에서 실행한다.
+4. 사용자 지정 경로를 쓴다면 설치 전에 아래 **설정 경로**를 확인한다. Hammerspoon과 시스템 설정을 종료한 뒤 저장소 루트에서 실행한다. 설치기는 Python 3을 사용하며 macOS의 다음 입력 소스 단축키를 **Shift + Space**로 설정한다.
 
    ```sh
    ./install.sh
@@ -39,7 +37,17 @@
 
 ## Shift + Space로 다음 입력 소스 선택
 
-**Shift + Space**를 누르면 Karabiner가 **Control + Option + Space**를 보내 macOS 입력 메뉴 순서대로 전환한다. 길게 눌러도 한 번만 바뀐다.
+macOS가 입력 메뉴 순서대로 전환한다. **이전 입력 소스 선택**에 같은 키가 지정된 경우에만 해당 단축키를 비활성화한다. 변경 후에는 로그아웃하고 다시 로그인한다.
+
+### 입력 소스 단축키만 복원
+
+설치기가 단축키를 변경한 경우에만 백업 폴더에 `input-source.plist`가 생긴다. 설치할 때 출력된 해당 폴더 경로로 아래 예시를 바꿔 실행하고 다시 로그인한다.
+
+```sh
+./install.sh --restore-input-source "$HOME/.macos-settings.backup.YYYY-MM-DD_HH-MM-SS.XXXXXXXX"
+```
+
+복원은 해당 설치에서 바꾼 단축키에만 적용된다. 이후 `./install.sh`를 다시 실행하면 Shift + Space가 다시 설정된다.
 
 ## Caps Lock을 Hyper 키로 사용
 
