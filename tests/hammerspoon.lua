@@ -244,3 +244,34 @@ title="Finder"
 controlC()
 assert(switches==1 and ctrlTap.enabled)
 print("Ctrl+C pass-through tests passed")
+
+local originalNew = event.newKeyEvent
+event.newKeyEvent = function(flags, code, down)
+    local e = originalNew(flags, code, down)
+    function e:setFlags(mods)
+        self.getFlags = function() return mods end
+        return self
+    end
+    return e
+end
+local arrows = require("modules.fn_vim_arrows")
+local function arrowKey(code, down, flags, repeated)
+    local e = event.newKeyEvent(flags, code, down)
+    if repeated then e:setProperty(3,1) end
+    local taken, out = arrows.callback(e)
+    if not taken then return nil end
+    return out[1]
+end
+for code, direction in pairs({[4]="left",[38]="down",[40]="up",[37]="right"}) do
+    assert(not arrowKey(code,true,{}))
+    assert(not arrowKey(code,false,{fn=true}))
+    local press = arrowKey(code,true,{fn=true,shift=true,alt=true})
+    assert(press:getKeyCode()==direction and press:getType()==1)
+    assert(press:getFlags().shift and press:getFlags().alt and not press:getFlags().fn)
+    local rep = arrowKey(code,true,{},true)
+    assert(rep:getKeyCode()==direction and rep:getProperty(3)==1)
+    local up = arrowKey(code,false,{})
+    assert(up:getKeyCode()==direction and up:getType()==2)
+end
+assert(not arrowKey(0,true,{fn=true}))
+print("Fn Vim arrow tests passed")
