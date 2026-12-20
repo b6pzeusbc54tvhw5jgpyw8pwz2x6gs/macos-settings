@@ -28,6 +28,40 @@ end
 raw = "(null)"
 assert(mapping.apply() and mapping.remove() and raw == "()")
 
+-- Some systems report a table of HID services, including non-keyboards.
+do
+    local original, originalRaw = hs.execute, raw
+    local function services(a,b)
+        return "RegistryID  Key                   Value\n100000b49   UserKeyMapping   " ..
+            a .. "\n100000bb1   UserKeyMapping   " .. b .. "\n"
+    end
+    local empty = services("(null)", "(null)")
+    raw = empty
+    hs.execute = function(cmd)
+        if not cmd:find("--matching",1,true) then
+            assert(cmd:find("--get",1,true))
+            return empty,true
+        end
+        if cmd:find("--get",1,true) then return raw,true end
+        original(cmd)
+        raw = services(raw,raw)
+        return "",true
+    end
+    local before = writes
+    assert(mapping.apply(), "per-device null mappings should allow Caps remapping")
+    assert(mapping.apply() and writes==before+1)
+    assert(mapping.remove() and raw==services("()","()"))
+    raw=services("(\n"..other.."\n)", "("..other..")")
+    assert(mapping.apply() and raw:find(other,1,true))
+    before=writes
+    for _, invalid in ipairs({services("(null)", "("..other..")"), empty.."garbage",
+                              "RegistryID Key Value\n",services("(null)","unknown")}) do
+        raw=invalid
+        assert(not mapping.apply() and not mapping.remove() and writes==before)
+    end
+    hs.execute, raw = original, originalRaw
+end
+
 local now, secure, source = 0, false, "com.apple.keylayout.ABC"
 local function watcher(callback)
     return {

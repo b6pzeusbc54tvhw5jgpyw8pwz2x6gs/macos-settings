@@ -3,9 +3,7 @@ local caps, f18 = 0x700000039, 0x70000006D
 local src, dst = "HIDKeyboardModifierMappingSrc", "HIDKeyboardModifierMappingDst"
 local M = {}
 
-local function read()
-    local raw, ok = hs.execute("/usr/bin/hidutil property --get UserKeyMapping")
-    if not ok then return nil end
+local function parseList(raw)
     if raw:match("^%s*%(null%)%s*$") then return {} end
     local rest = raw:match("^%s*%(%s*(.-)%)%s*$")
     if not rest then return nil end
@@ -23,8 +21,39 @@ local function read()
     return pairs
 end
 
+local function same(a, b)
+    if not a or not b or #a ~= #b then return false end
+    for i, pair in ipairs(a) do
+        if pair[1] ~= b[i][1] or pair[2] ~= b[i][2] then return false end
+    end
+    return true
+end
+
+local base = "/usr/bin/hidutil property"
+local keyboards = base .. [[ --matching '{"PrimaryUsagePage":1,"PrimaryUsage":6}']]
+local header = "^%s*RegistryID%s+Key%s+Value%s+"
+
+local function read(command)
+    local raw, ok = hs.execute(command .. " --get UserKeyMapping")
+    if not ok then return nil end
+    local _, pos = raw:find(header)
+    if not pos then return parseList(raw), command end
+    -- The unfiltered table includes non-keyboard services. Scope both reads
+    -- and writes to keyboards, and never flatten different device mappings.
+    if command == base then return read(keyboards) end
+    local common
+    while pos < #raw do
+        local _, last, value = raw:find("^%x+%s+UserKeyMapping%s+(%b())%s*", pos + 1)
+        if not last then return nil end
+        local entries = parseList(value)
+        if not entries or (common and not same(common, entries)) then return nil end
+        common, pos = entries, last
+    end
+    return common, command
+end
+
 local function update(enable)
-    local current = read()
+    local current, command = read(base)
     if not current then return false end
     local found, wanted = false, {}
     for _, pair in ipairs(current) do
@@ -43,15 +72,9 @@ local function update(enable)
     for i, pair in ipairs(wanted) do
         entries[i] = string.format('{"%s":%d,"%s":%d}', src, pair[1], dst, pair[2])
     end
-    local command = [[/usr/bin/hidutil property --set '{"UserKeyMapping":[%s]}']]
-    local _, ok = hs.execute(command:format(table.concat(entries, ",")))
-    if not ok then return false end
-    local actual = read()
-    if not actual or #actual ~= #wanted then return false end
-    for i, pair in ipairs(actual) do
-        if pair[1] ~= wanted[i][1] or pair[2] ~= wanted[i][2] then return false end
-    end
-    return true
+    local set = command .. [[ --set '{"UserKeyMapping":[%s]}']]
+    local _, ok = hs.execute(set:format(table.concat(entries, ",")))
+    return ok and same(read(command), wanted) or false
 end
 
 function M.apply() return update(true) end
