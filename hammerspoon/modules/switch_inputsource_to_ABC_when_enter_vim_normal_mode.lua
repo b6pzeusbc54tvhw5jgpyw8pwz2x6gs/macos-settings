@@ -1,43 +1,25 @@
-local caps_mode = hs.hotkey.modal.new()
-local inputABC = "com.apple.keylayout.ABC"
-local input2SetKorean = "com.apple.inputmethod.Korean.2SetKorean"
-local inputGureumQwerty = "org.youknowone.inputmethod.Gureum.qwerty"
-local inputHan390 = "org.youknowone.inputmethod.Gureum.han390"
+local event = hs.eventtap.event
+local abc = "com.apple.keylayout.ABC"
+local supported = {
+    iTerm2 = true, Code = true, ["IntelliJ IDEA"] = true,
+    Obsidian = true, Cursor = true,
+}
 
-local function has_value (tab, val)
-    for index, value in ipairs(tab) do
-        if value == val then
-            return true
-        end
+-- Reposting Ctrl+C can trigger the same binding again after it is re-enabled.
+-- Observe the original key-down and always let it continue to the app.
+return hs.eventtap.new({event.types.keyDown}, function(e)
+    if e:getKeyCode() ~= 8 then return false end -- physical C
+    local flags = e:getFlags()
+    if not flags.ctrl or flags.cmd or flags.alt or flags.shift or flags.fn
+        or (capsHyper and capsHyper.held)
+        or e:getProperty(event.properties.keyboardEventAutorepeat) ~= 0 then
+        return false
     end
-    return false
-end
 
-vimSwitchMode = hs.hotkey.bind({'control'}, 'c', function()
-    -- print("in off_caps_mode")
     local win = hs.window.focusedWindow()
     local app = win and win:application()
-    local title = app and app:title()
-
-  -- print( "win:title: " .. win:title() )
-  -- print( "path: " .. app:path() )
-  -- print( "pid: " .. app:pid() )
-  -- print( "title: " .. title )
-    caps_mode:exit()
-
-    local input_source = hs.keycodes.currentSourceID()
-    supportTitleArr = { 'iTerm2', 'Code', 'IntelliJ IDEA', 'Obsidian', 'Cursor' }
---   print(title)
---   print( input_source )
-
-    -- hs.eventtap.keyStroke({}, 'right')
-    -- hs.eventtap.keyStroke({}, 'escape')
-    if (input_source ~= inputABC and has_value(supportTitleArr,title)) then
-        -- print("switch english!")
-        hs.keycodes.currentSourceID(inputABC)
+    if app and supported[app:title()] and hs.keycodes.currentSourceID() ~= abc then
+        hs.keycodes.currentSourceID(abc)
     end
-
-    vimSwitchMode:disable()
-    hs.eventtap.keyStroke({'control'}, 'c')
-    vimSwitchMode:enable()
-end)
+    return false
+end):start()
