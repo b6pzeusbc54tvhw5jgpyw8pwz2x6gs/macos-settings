@@ -21,7 +21,8 @@ done < "$stage/list"
 
 backup=""
 if [[ -d "$target" ]]; then
-    backup=$(mktemp -d "$HOME/.hammerspoon.backup.XXXXXXXX")
+    timestamp=$(date '+%Y-%m-%d_%H-%M-%S')
+    backup=$(mktemp -d "$HOME/.hammerspoon.backup.$timestamp.XXXXXXXX")
     mv "$target" "$backup/config"
     echo "Backup: $backup/config"
 fi

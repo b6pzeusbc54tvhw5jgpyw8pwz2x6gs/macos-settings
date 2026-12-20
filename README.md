@@ -14,7 +14,7 @@
 
 ## 복구
 
-설치기는 기존 `~/.hammerspoon` 전체를 백업한 뒤 새 설정으로 교체한다. 복구하려면 Hammerspoon을 종료하고 현재 폴더를 다른 이름으로 옮긴 뒤 설치 시 출력된 백업의 `config` 폴더를 `~/.hammerspoon`으로 옮긴다.
+설치기는 기존 `~/.hammerspoon` 전체를 백업한 뒤 새 설정으로 교체한다. 백업 폴더 이름에는 Mac의 현지 날짜와 시간, 중복 방지용 임의 문자열이 들어간다(예: `~/.hammerspoon.backup.2026-12-20_17-30-05.SBuX7Ovl`). 복구하려면 Hammerspoon을 종료하고 현재 폴더를 다른 이름으로 옮긴 뒤 설치 시 출력된 백업의 `config` 폴더를 `~/.hammerspoon`으로 옮긴다.
 
 이 설정으로 추가한 Caps Lock → F18 매핑만 제거하려면 Hammerspoon Console에서 `require("modules.caps_mapping").remove()`를 실행한다. 다시 로드하면 매핑이 복원되므로 종료 후 이전 설정으로 돌아가거나 `modules.caps_hyper`를 비활성화한다. 이 모듈을 끄면 Shift + Space 전환도 꺼진다.
 

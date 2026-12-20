@@ -10,10 +10,13 @@ diff -r hammerspoon/modules "$target/modules"
 cmp hammerspoon/init.lua "$target/init.lua"
 echo old > "$target/.hidden"
 ./install-hammerspoon.sh
-grep -qx old "$HOME"/.hammerspoon.backup.*/config/.hidden
+backups=("$HOME"/.hammerspoon.backup.*)
+[[ ${#backups[@]} == 1 ]]
+[[ ${backups[0]##*/} =~ ^\.hammerspoon\.backup\.[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{2}-[0-9]{2}-[0-9]{2}\.[[:alnum:]]{8}$ ]]
+grep -qx old "${backups[0]}/config/.hidden"
 [[ ! -e "$target/.hidden" ]]
 mv "$target" "$HOME/new"
-mv "$HOME"/.hammerspoon.backup.*/config "$target"
+mv "${backups[0]}/config" "$target"
 grep -qx old "$target/.hidden"
 mv "$target" "$HOME/restored"
 ln -s "$HOME/new" "$target"
