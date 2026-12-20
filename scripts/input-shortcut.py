@@ -1,9 +1,15 @@
 """Set or restore only the macOS input-source shortcuts touched by install.sh."""
 import argparse
+import os
+import sys
 import plistlib
 import subprocess
 from pathlib import Path
 
+ACTIVATE = os.environ.get(
+    "MACOS_SETTINGS_ACTIVATE",
+    "/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings",
+)
 DOMAIN = "com.apple.symbolichotkeys"
 KEY = "AppleSymbolicHotKeys"
 PREVIOUS, NEXT = "60", "61"
@@ -29,6 +35,13 @@ def write(keys, changed):
     actual = read()
     if any(actual.get(k) != keys.get(k) for k in changed):
         raise SystemExit("Could not verify input shortcut settings")
+
+    # This private macOS utility may be missing on other releases.
+    # Keep verified preferences even when a new login is needed to apply them.
+    try:
+        subprocess.run([ACTIVATE, "-u"], check=True, timeout=10)
+    except (OSError, subprocess.SubprocessError):
+        print("Input shortcut saved. Log out and back in to apply it.", file=sys.stderr)
 
 
 def install(path):

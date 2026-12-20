@@ -79,9 +79,6 @@ if ! mv -f "$pending" "$profile"; then
     exit 1
 fi
 pending=""
-if [[ -f "$shortcut" ]]; then
-    echo "Shift + Space: log out and back in to apply the input shortcut."
-fi
 shortcut=""
 echo "Installed: $target"
 echo "Installed: $profile"
