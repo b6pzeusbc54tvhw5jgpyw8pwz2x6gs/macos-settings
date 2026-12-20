@@ -45,115 +45,219 @@
                             {
                                 "type": "basic",
                                 "from": { "key_code": "n" },
-                                "to": [{ "key_code": "0" }],
+                                "to": [
+                                    {
+                                        "set_variable": {
+                                            "name": "tab_numpad",
+                                            "value": 2
+                                        }
+                                    },
+                                    { "key_code": "0" }
+                                ],
                                 "conditions": [
                                     {
-                                        "type": "variable_if",
+                                        "type": "variable_unless",
                                         "name": "tab_numpad",
-                                        "value": 1
+                                        "value": 0
                                     }
                                 ]
                             },
                             {
                                 "type": "basic",
                                 "from": { "key_code": "m" },
-                                "to": [{ "key_code": "1" }],
+                                "to": [
+                                    {
+                                        "set_variable": {
+                                            "name": "tab_numpad",
+                                            "value": 2
+                                        }
+                                    },
+                                    { "key_code": "1" }
+                                ],
                                 "conditions": [
                                     {
-                                        "type": "variable_if",
+                                        "type": "variable_unless",
                                         "name": "tab_numpad",
-                                        "value": 1
+                                        "value": 0
                                     }
                                 ]
                             },
                             {
                                 "type": "basic",
                                 "from": { "key_code": "comma" },
-                                "to": [{ "key_code": "2" }],
+                                "to": [
+                                    {
+                                        "set_variable": {
+                                            "name": "tab_numpad",
+                                            "value": 2
+                                        }
+                                    },
+                                    { "key_code": "2" }
+                                ],
                                 "conditions": [
                                     {
-                                        "type": "variable_if",
+                                        "type": "variable_unless",
                                         "name": "tab_numpad",
-                                        "value": 1
+                                        "value": 0
                                     }
                                 ]
                             },
                             {
                                 "type": "basic",
                                 "from": { "key_code": "period" },
-                                "to": [{ "key_code": "3" }],
+                                "to": [
+                                    {
+                                        "set_variable": {
+                                            "name": "tab_numpad",
+                                            "value": 2
+                                        }
+                                    },
+                                    { "key_code": "3" }
+                                ],
                                 "conditions": [
                                     {
-                                        "type": "variable_if",
+                                        "type": "variable_unless",
                                         "name": "tab_numpad",
-                                        "value": 1
+                                        "value": 0
                                     }
                                 ]
                             },
                             {
                                 "type": "basic",
                                 "from": { "key_code": "j" },
-                                "to": [{ "key_code": "4" }],
+                                "to": [
+                                    {
+                                        "set_variable": {
+                                            "name": "tab_numpad",
+                                            "value": 2
+                                        }
+                                    },
+                                    { "key_code": "4" }
+                                ],
                                 "conditions": [
                                     {
-                                        "type": "variable_if",
+                                        "type": "variable_unless",
                                         "name": "tab_numpad",
-                                        "value": 1
+                                        "value": 0
                                     }
                                 ]
                             },
                             {
                                 "type": "basic",
                                 "from": { "key_code": "k" },
-                                "to": [{ "key_code": "5" }],
+                                "to": [
+                                    {
+                                        "set_variable": {
+                                            "name": "tab_numpad",
+                                            "value": 2
+                                        }
+                                    },
+                                    { "key_code": "5" }
+                                ],
                                 "conditions": [
                                     {
-                                        "type": "variable_if",
+                                        "type": "variable_unless",
                                         "name": "tab_numpad",
-                                        "value": 1
+                                        "value": 0
                                     }
                                 ]
                             },
                             {
                                 "type": "basic",
                                 "from": { "key_code": "l" },
-                                "to": [{ "key_code": "6" }],
+                                "to": [
+                                    {
+                                        "set_variable": {
+                                            "name": "tab_numpad",
+                                            "value": 2
+                                        }
+                                    },
+                                    { "key_code": "6" }
+                                ],
                                 "conditions": [
                                     {
-                                        "type": "variable_if",
+                                        "type": "variable_unless",
                                         "name": "tab_numpad",
-                                        "value": 1
+                                        "value": 0
                                     }
                                 ]
                             },
                             {
                                 "type": "basic",
                                 "from": { "key_code": "u" },
-                                "to": [{ "key_code": "7" }],
+                                "to": [
+                                    {
+                                        "set_variable": {
+                                            "name": "tab_numpad",
+                                            "value": 2
+                                        }
+                                    },
+                                    { "key_code": "7" }
+                                ],
                                 "conditions": [
                                     {
-                                        "type": "variable_if",
+                                        "type": "variable_unless",
                                         "name": "tab_numpad",
-                                        "value": 1
+                                        "value": 0
                                     }
                                 ]
                             },
                             {
                                 "type": "basic",
                                 "from": { "key_code": "i" },
-                                "to": [{ "key_code": "8" }],
+                                "to": [
+                                    {
+                                        "set_variable": {
+                                            "name": "tab_numpad",
+                                            "value": 2
+                                        }
+                                    },
+                                    { "key_code": "8" }
+                                ],
                                 "conditions": [
                                     {
-                                        "type": "variable_if",
+                                        "type": "variable_unless",
                                         "name": "tab_numpad",
-                                        "value": 1
+                                        "value": 0
                                     }
                                 ]
                             },
                             {
                                 "type": "basic",
                                 "from": { "key_code": "o" },
-                                "to": [{ "key_code": "9" }],
+                                "to": [
+                                    {
+                                        "set_variable": {
+                                            "name": "tab_numpad",
+                                            "value": 2
+                                        }
+                                    },
+                                    { "key_code": "9" }
+                                ],
+                                "conditions": [
+                                    {
+                                        "type": "variable_unless",
+                                        "name": "tab_numpad",
+                                        "value": 0
+                                    }
+                                ]
+                            },
+                            {
+                                "type": "basic",
+                                "from": {
+                                    "any": "key_code",
+                                    "modifiers": { "optional": ["any"] }
+                                },
+                                "to": [
+                                    {
+                                        "set_variable": {
+                                            "name": "tab_numpad",
+                                            "value": 2
+                                        }
+                                    },
+                                    { "key_code": "tab" },
+                                    { "from_event": true }
+                                ],
                                 "conditions": [
                                     {
                                         "type": "variable_if",

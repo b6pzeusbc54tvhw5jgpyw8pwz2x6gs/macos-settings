@@ -4,12 +4,12 @@
 
 [Karabiner-Elements](karabiner/karabiner.json)가 키 매핑을, [Hammerspoon](hammerspoon/init.lua)이 앱별 영어 전환과 선택 기능을 담당한다.
 
-1. 처음 설치할 때는 `brew install --cask karabiner-elements hammerspoon`을 실행한다. Karabiner-Elements에서 안내하는 드라이버와 권한을 허용하고 사용할 키보드를 **Devices**에서 켠다.
+1. 처음 설치할 때는 `brew install --cask karabiner-elements hammerspoon`을 실행한다. Karabiner-Elements에서 안내하는 드라이버와 권한을 허용한다.
 2. 시스템 설정 → 키보드 → 키보드 단축키에서 다음 두 항목을 확인한다.
    - 보조 키 → 사용하는 키보드마다 **Caps Lock 키**를 **Caps Lock**으로 설정한다. **동작 없음(No Action)**이면 Hyper가 작동하지 않을 수 있다.
    - 입력 소스 → **입력 메뉴에서 다음 소스 선택**을 **Control + Option + Space**로 켠다.
 3. 기존 Hammerspoon 버전에서 처음 전환할 때만 Console에서 `require("modules.caps_mapping").remove()`를 실행해 이 저장소가 추가한 Caps Lock → F18 매핑을 해제한다. 이미 새 설정을 설치했다면 Mac을 재시작해도 된다.
-4. Hammerspoon을 종료한 뒤 저장소 루트에서 실행한다.
+4. 사용자 지정 경로를 쓴다면 설치 전에 아래 **설정 경로**를 확인한다. Hammerspoon을 종료한 뒤 저장소 루트에서 실행한다.
 
    ```sh
    ./install.sh
@@ -17,7 +17,12 @@
    open -a Hammerspoon
    ```
 
-5. 시스템 설정 → 개인정보 보호 및 보안 → 손쉬운 사용에서 Hammerspoon을 허용하고 **Launch Hammerspoon at login**을 켠다.
+5. 설치와 업데이트 후 Karabiner-Elements의 **Devices**에서 사용할 키보드가 활성화되어 있는지 확인한다. 프로필 교체 시 기기별 설정도 초기화된다.
+6. 시스템 설정 → 개인정보 보호 및 보안 → 손쉬운 사용에서 Hammerspoon을 허용하고 **Launch Hammerspoon at login**을 켠다.
+
+### 설정 경로
+
+기본 경로는 `~/.config/karabiner/karabiner.json`이다. 셸에서만 `XDG_CONFIG_HOME`을 설정했다면 `env -u XDG_CONFIG_HOME ./install.sh`로 기본 경로에 설치한다. 사용자 지정 경로로 옮기려면 [Karabiner 환경 변수 설정](https://karabiner-elements.pqrs.org/docs/help/advanced-topics/set-environment-variables/)에 따라 서비스와 셸에 같은 경로를 설정하고 Karabiner 사용자 프로세스를 재시작한 뒤 설치한다.
 
 ## 복구
 
@@ -50,7 +55,7 @@ Tab을 누른 채 **N M , . J K L U I O**를 차례로 누르면 한영 입력 �
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 숫자 | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
 
-Tab만 누르면 손을 뗄 때 한 번 입력된다. ⌘ + Tab과 Shift + Tab은 그대로 동작한다.
+Tab만 누르면 손을 뗄 때 한 번 입력된다. Tab을 떼기 전에 A 같은 일반 키를 누르면 Tab이 먼저 입력된다. ⌘ + Tab과 Shift + Tab은 그대로 동작한다.
 
 ## Fn + H/J/K/L로 커서 이동
 
