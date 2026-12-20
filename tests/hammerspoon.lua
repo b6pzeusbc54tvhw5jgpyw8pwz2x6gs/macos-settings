@@ -148,3 +148,64 @@ assert(not tap.enabled and commands[1]:match('"wow"$'))
 wow.stop()
 assert(commands[2]:match('"Default profile"$') and #commands==2)
 print("WoW function key tests passed")
+
+-- Tab layer: use physical ANSI keycodes with the Korean input source selected.
+source = "com.apple.inputmethod.Korean.2SetKorean"
+event.properties.eventSourceUserData = 4
+event.newKeyEvent = function(flags, code, down)
+    local props = {}
+    return {
+        getKeyCode=function() return code end,
+        getType=function() return down and 1 or 2 end,
+        getFlags=function() return flags end,
+        getProperty=function(_, k) return props[k] or 0 end,
+        setProperty=function(self, k, v) props[k]=v return self end,
+        copy=function(self) return self end,
+    }
+end
+local layer = require("modules.tab_numpad")
+local function send(code, down, flags, repeated)
+    local e = event.newKeyEvent(flags or {}, code, down)
+    if repeated then e:setProperty(3, 1) end
+    return layer.tap.callback(e)
+end
+local function tabDown() assert(send(48,true)) end
+local function tabUp() return send(48,false) end
+tabDown()
+assert(send(48,true,nil,true))
+local consumed, pair = tabUp()
+assert(consumed and #pair==2 and pair[1]:getType()==1 and pair[2]:getType()==2)
+for _, e in ipairs(pair) do assert(e:getKeyCode()==48 and not layer.tap.callback(e)) end
+for _, flags in ipairs({{cmd=true},{shift=true},{alt=true},{ctrl=true}}) do
+    assert(not send(48,true,flags) and not tabUp())
+end
+capsHyper.held=true
+assert(not send(48,true) and not tabUp())
+capsHyper.held=false
+tabDown()
+local expected = {29,18,19,20,21,23,22,26,28,25}
+for n, code in ipairs({45,46,43,47,38,40,37,32,34,31}) do
+    for _, down in ipairs({true,false}) do
+        local taken, out = send(code,down)
+        assert(taken and #out==1 and out[1]:getKeyCode()==expected[n])
+        assert(out[1]:getType()==(down and 1 or 2))
+    end
+end
+local taken, out = tabUp()
+assert(taken and not out)
+tabDown()
+assert(send(45,true))
+assert(tabUp())
+local _, repeated = send(45,true,nil,true)
+assert(repeated[1]:getProperty(3)==1)
+local _, release = send(45,false)
+assert(release[1]:getKeyCode()==29 and release[1]:getType()==2)
+assert(not send(45,true) and not send(45,false))
+tabDown()
+local _, fallback = send(0,true)
+assert(#fallback==3 and fallback[1]:getKeyCode()==48 and fallback[2]:getType()==2 and fallback[3]:getKeyCode()==0)
+assert(tabUp())
+tabDown()
+layer.wake.callback()
+assert(not send(45,true) and not tabUp())
+print("Tab numpad tests passed")

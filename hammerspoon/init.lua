@@ -1,4 +1,5 @@
 require('modules.caps_hyper')
+require('modules.tab_numpad')
 require('modules.windowfilter_guard') -- 반드시 window.filter 사용 모듈보다 먼저
 -- require('modules.inputsource_aurora')
 -- require('modules.korean_alert_on_focus')
