@@ -88,3 +88,63 @@ raw="()"
 package.loaded["modules.caps_hyper"]=nil
 assert(require("modules.caps_hyper").mapped and raw=="(" .. caps .. ")")
 print("mapping and event tests passed")
+
+-- WoW: use the events measured on the Magic Keyboard.
+local game = {bundleID=function() return "com.blizzard.worldofwarcraft" end}
+local desktop = {bundleID=function() return "com.apple.finder" end}
+local appWatcher, tap, posted, commands = nil, nil, {}, {}
+hs.application = {
+    frontmostApplication = function() return game end,
+    watcher = {
+        activated=1, deactivated=2, terminated=3,
+        new=function(callback) appWatcher=watcher(callback) return appWatcher end,
+    },
+}
+hs.execute = function(cmd) table.insert(commands, cmd) return "", true end
+hs.eventtap.new = function(_, callback) tap=watcher(callback) return tap end
+local event = hs.eventtap.event
+event.types.systemDefined = 3
+event.newKeyEvent = function(flags, name, down)
+    return {
+        setFlags=function(self, mods) flags=mods return self end,
+        post=function() table.insert(posted, {name=name, down=down, flags=flags}) end,
+    }
+end
+local function press(code, down)
+    return tap.callback({
+        getType=function() return type(code)=="string" and 3 or (down and 1 or 2) end,
+        systemKey=function() return {key=code, down=down} end,
+        getKeyCode=function() return code end,
+        getFlags=function() return {shift=true, ctrl=true, fn=true} end,
+    })
+end
+local wow = require("modules.worldofwarcraft")
+wow.start()
+assert(tap.enabled and appWatcher.enabled)
+local row = {"BRIGHTNESS_DOWN","BRIGHTNESS_UP",160,129,176,178,
+             "REWIND","PLAY","FAST","MUTE","SOUND_DOWN","SOUND_UP"}
+for n, code in ipairs(row) do
+    for _, down in ipairs({true, false}) do
+        assert(press(code, down))
+        local out = posted[#posted]
+        assert(out.name=="f"..n and out.down==down)
+        assert(out.flags.shift and out.flags.ctrl and not out.flags.fn)
+    end
+end
+assert(not press(0,true) and not press(103,true) and not press("OTHER",true))
+assert(not press(178,false) and #posted==24)
+assert(press(129,true))
+appWatcher.callback(nil,2,game)
+assert(not tap.enabled and #posted==26 and posted[26].name=="f4" and not posted[26].down)
+appWatcher.callback(nil,1,desktop)
+appWatcher.callback(nil,1,game)
+assert(tap.enabled)
+appWatcher.callback(nil,3,game)
+assert(not tap.enabled)
+wow.stop()
+assert(not appWatcher.enabled and #commands==0)
+wow.start("karabiner")
+assert(not tap.enabled and commands[1]:match('"wow"$'))
+wow.stop()
+assert(commands[2]:match('"Default profile"$') and #commands==2)
+print("WoW function key tests passed")
