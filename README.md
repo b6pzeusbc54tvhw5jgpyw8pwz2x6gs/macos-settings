@@ -2,34 +2,50 @@
 
 ## 설치 및 업데이트
 
-1. 처음 설치할 때는 `brew install --cask hammerspoon`을 실행하고 macOS에 사용할 입력 소스를 추가한다.
-2. Caps Lock과 Shift + Space에 겹치는 단축키가 없는지 확인한다. Hammerspoon을 종료하고 저장소 루트에서 실행한다.
+[Karabiner-Elements](karabiner/karabiner.json)가 키 매핑을, [Hammerspoon](hammerspoon/init.lua)이 앱별 영어 전환과 선택 기능을 담당한다.
+
+1. 처음 설치할 때는 `brew install --cask karabiner-elements hammerspoon`을 실행한다. Karabiner-Elements에서 안내하는 드라이버와 권한을 허용한다.
+2. 시스템 설정 → 키보드 → 키보드 단축키에서 다음 두 항목을 확인한다.
+   - 보조 키 → 사용하는 키보드마다 **Caps Lock 키**를 **Caps Lock**으로 설정한다. **동작 없음(No Action)**이면 Hyper가 작동하지 않을 수 있다.
+   - 입력 소스 → **입력 메뉴에서 다음 소스 선택**을 **Control + Option + Space**로 켠다.
+3. 기존 Hammerspoon 버전에서 처음 전환할 때만 Console에서 `require("modules.caps_mapping").remove()`를 실행해 이 저장소가 추가한 Caps Lock → F18 매핑을 해제한다. 이미 새 설정을 설치했다면 Mac을 재시작해도 된다.
+4. 사용자 지정 경로를 쓴다면 설치 전에 아래 **설정 경로**를 확인한다. Hammerspoon을 종료한 뒤 저장소 루트에서 실행한다.
 
    ```sh
-   ./install-hammerspoon.sh
+   ./install.sh
+   open -a Karabiner-Elements
    open -a Hammerspoon
    ```
 
-3. 시스템 설정 → 개인정보 보호 및 보안 → 손쉬운 사용에서 Hammerspoon을 허용한다. Hammerspoon 설정에서 **Launch Hammerspoon at login**을 켠다.
+5. 설치와 업데이트 후 Karabiner-Elements의 **Devices**에서 사용할 키보드가 활성화되어 있는지 확인한다. 프로필 교체 시 기기별 설정도 초기화된다.
+6. 시스템 설정 → 개인정보 보호 및 보안 → 손쉬운 사용에서 Hammerspoon을 허용하고 **Launch Hammerspoon at login**을 켠다.
+
+### 설정 경로
+
+기본 경로는 `~/.config/karabiner/karabiner.json`이다. 셸에서만 `XDG_CONFIG_HOME`을 설정했다면 `env -u XDG_CONFIG_HOME ./install.sh`로 기본 경로에 설치한다. 사용자 지정 경로로 옮기려면 [Karabiner 환경 변수 설정](https://karabiner-elements.pqrs.org/docs/help/advanced-topics/set-environment-variables/)에 따라 서비스와 셸에 같은 경로를 설정하고 Karabiner 사용자 프로세스를 재시작한 뒤 설치한다.
 
 ## 복구
 
-설치기는 기존 `~/.hammerspoon` 전체를 백업한 뒤 새 설정으로 교체한다. 백업 폴더 이름에는 Mac의 현지 날짜와 시간, 중복 방지용 임의 문자열이 들어간다(예: `~/.hammerspoon.backup.2026-12-20_17-30-05.SBuX7Ovl`). 복구하려면 Hammerspoon을 종료하고 현재 폴더를 다른 이름으로 옮긴 뒤 설치 시 출력된 백업의 `config` 폴더를 `~/.hammerspoon`으로 옮긴다.
+설치기는 기존 설정을 날짜와 시간이 붙은 `~/.hammerspoon.backup.YYYY-MM-DD_HH-MM-SS.XXXXXXXX/`에 백업한다. 기존 Karabiner 프로필은 저장소의 프로필로 교체되며 `assets`는 유지된다.
 
-이 설정으로 추가한 Caps Lock → F18 매핑만 제거하려면 Hammerspoon Console에서 `require("modules.caps_mapping").remove()`를 실행한다. 다시 로드하면 매핑이 복원되므로 종료 후 이전 설정으로 돌아가거나 `modules.caps_hyper`를 비활성화한다. 이 모듈을 끄면 Shift + Space 전환도 꺼진다.
+두 앱을 종료하고 현재 설정을 따로 옮긴 뒤, 설치 시 출력된 백업에서 필요한 항목을 복원한다.
+
+| 백업 항목 | 복원 위치 |
+| --- | --- |
+| `config/` | `~/.hammerspoon/` |
+| `karabiner.json` | `~/.config/karabiner/karabiner.json` |
+
+`XDG_CONFIG_HOME`을 지정한 경우 Karabiner 경로는 `$XDG_CONFIG_HOME/karabiner/karabiner.json`이다.
 
 ## Shift + Space로 다음 입력 소스 선택
 
-**Shift + Space**를 누르면 macOS 입력 메뉴의 다음 입력 소스로 전환한다. 길게 눌러도 한 번만 바뀐다.
-
-기본 단축키 **Control + Option + Space**가 꺼져 있거나 변경된 경우에는 키보드 레이아웃과 입력기 순으로 순환한다. 단축키 설정을 바꾼 뒤에는 **Reload Config**를 실행한다.
+**Shift + Space**를 누르면 Karabiner가 **Control + Option + Space**를 보내 macOS 입력 메뉴 순서대로 전환한다. 길게 눌러도 한 번만 바뀐다.
 
 ## Caps Lock을 Hyper 키로 사용
 
 **Caps Lock + F**는 **⌃⌥⇧⌘ + F**로 입력된다. 다른 키에도 같은 조합이 적용된다.
 
-- Homerow에서 단축키를 등록할 때는 실제 **Control + Option + Shift + Command + F**를 누른다. 등록 후에는 **Caps Lock + F**로 실행할 수 있다.
-- Hammerspoon이 시작할 때 `hidutil`로 Caps Lock을 F18에 매핑한다. 키보드 재연결 후 Hyper가 작동하지 않으면 **Reload Config**를 실행한다.
+Homerow에서 단축키 등록이 안 되면 실제 **Control + Option + Shift + Command + F**로 등록한 뒤 **Caps Lock + F**로 실행한다.
 
 ## Tab을 누른 채 숫자 입력
 
@@ -39,7 +55,7 @@ Tab을 누른 채 **N M , . J K L U I O**를 차례로 누르면 한영 입력 �
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 숫자 | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
 
-Tab만 누르면 손을 뗄 때 한 번 입력된다. ⌘ + Tab과 Shift + Tab은 그대로 동작한다.
+Tab만 누르면 손을 뗄 때 한 번 입력된다. Tab을 떼기 전에 A 같은 일반 키를 누르면 Tab이 먼저 입력된다. ⌘ + Tab과 Shift + Tab은 그대로 동작한다.
 
 ## Fn + H/J/K/L로 커서 이동
 
@@ -80,7 +96,7 @@ defaults write -g com.apple.mouse.scaling -float 3
 
 WoW 창이 활성화되면 Magic Keyboard 상단 키를 **Fn 없이 F1~F12**로 쓸 수 있다. 다른 앱으로 전환하면 밝기·음량 조절 등 원래 기능으로 돌아간다.
 
-기본 방식은 Hammerspoon의 `hs.eventtap`이다. 기존 Karabiner 프로필(`wow`, `Default profile`)을 쓰려면 [init.lua](hammerspoon/init.lua)에서 `wow.start()`를 `wow.start("karabiner")`로 바꾼다.
+Karabiner가 WoW의 번들 ID를 확인하므로 별도 프로필 전환은 필요 없다. macOS에서 **F1, F2 등의 키를 표준 기능 키로 사용**은 꺼둔다.
 
 <details>
 <summary>선택 기능</summary>
@@ -99,6 +115,7 @@ WoW 창이 활성화되면 Magic Keyboard 상단 키를 **Fn 없이 F1~F12**로 
 
 ```sh
 bash tests/install.sh
+python3 tests/karabiner.py
 (cd hammerspoon && lua ../tests/hammerspoon.lua)  # Lua 5.4
 ```
 
