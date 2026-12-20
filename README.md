@@ -26,7 +26,7 @@
 
 ## 복구
 
-설치기는 기존 설정을 날짜와 시간이 붙은 `~/.hammerspoon.backup.YYYY-MM-DD_HH-MM-SS.XXXXXXXX/`에 백업한다. 기존 Karabiner 프로필은 저장소의 프로필로 교체되며 `assets`는 유지된다.
+설치기는 기존 설정을 날짜와 시간이 붙은 `~/.macos-settings.backup.YYYY-MM-DD_HH-MM-SS.XXXXXXXX/`에 백업한다. 기존 Karabiner 프로필은 저장소의 프로필로 교체되며 `assets`는 유지된다.
 
 두 앱을 종료하고 현재 설정을 따로 옮긴 뒤, 설치 시 출력된 백업에서 필요한 항목을 복원한다.
 

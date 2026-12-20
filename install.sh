@@ -49,7 +49,7 @@ fi
 backup=""
 if [[ -d "$target" || -f "$profile" ]]; then
     timestamp=$(date '+%Y-%m-%d_%H-%M-%S')
-    backup=$(mktemp -d "$HOME/.hammerspoon.backup.$timestamp.XXXXXXXX")
+    backup=$(mktemp -d "$HOME/.macos-settings.backup.$timestamp.XXXXXXXX")
     if [[ -f "$profile" ]]; then
         cp -p "$profile" "$backup/karabiner.json"
         echo "Backup: $backup/karabiner.json"

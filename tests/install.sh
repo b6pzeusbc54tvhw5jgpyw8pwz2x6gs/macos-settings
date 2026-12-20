@@ -15,9 +15,9 @@ diff -r hammerspoon/modules "$target/modules"
 cmp hammerspoon/init.lua "$target/init.lua"
 echo old > "$target/.hidden"
 ./install.sh
-backups=("$HOME"/.hammerspoon.backup.*)
+backups=("$HOME"/.macos-settings.backup.*)
 [[ ${#backups[@]} == 1 ]]
-[[ ${backups[0]##*/} =~ ^\.hammerspoon\.backup\.[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{2}-[0-9]{2}-[0-9]{2}\.[[:alnum:]]{8}$ ]]
+[[ ${backups[0]##*/} =~ ^\.macos-settings\.backup\.[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{2}-[0-9]{2}-[0-9]{2}\.[[:alnum:]]{8}$ ]]
 grep -qx old "${backups[0]}/config/.hidden"
 grep -qx old-profile "${backups[0]}/karabiner.json"
 cmp karabiner/karabiner.json "$profile"
