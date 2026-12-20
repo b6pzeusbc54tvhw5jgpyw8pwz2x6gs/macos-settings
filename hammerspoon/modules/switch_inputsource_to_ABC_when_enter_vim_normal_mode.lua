@@ -16,8 +16,8 @@ end
 vimSwitchMode = hs.hotkey.bind({'control'}, 'c', function()
     -- print("in off_caps_mode")
     local win = hs.window.focusedWindow()
-    local app = win:application()
-    local title = app:title()
+    local app = win and win:application()
+    local title = app and app:title()
 
   -- print( "win:title: " .. win:title() )
   -- print( "path: " .. app:path() )
@@ -41,4 +41,3 @@ vimSwitchMode = hs.hotkey.bind({'control'}, 'c', function()
     hs.eventtap.keyStroke({'control'}, 'c')
     vimSwitchMode:enable()
 end)
-
